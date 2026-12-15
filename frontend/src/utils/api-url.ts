@@ -1,0 +1,1 @@
+export const API_URL = "http://localhost:3000"; // Coloque aqui a URL caso você esteja rodando em uma diferente.

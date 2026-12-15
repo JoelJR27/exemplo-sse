@@ -1,33 +1,40 @@
 import express, { type Request, type Response } from "express";
 import cors from "cors";
 import { enquete } from "./src/db/enquete";
+import { clientes } from "./src/utils/clientes";
 import { notificarClientes } from "./src/utils/notificarClientes";
 import { calculaTotalDeVotos } from "./src/utils/calcularTotalDeVotos";
+
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
 app.use(cors());
 
-const clientes: Set<Response> = new Set();
+// Consulta inicial da enquete.
+app.get("/enquete", (req: Request, res: Response) => {
+  return res.json(enquete);
+});
 
+// Conexão SSE.
 app.get("/parciais", (req: Request, res: Response) => {
-  res.header("Content-Type", "text/event-stream");
-  res.header("Connection", "keep-alive");
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Connection", "keep-alive");
   res.setHeader("Cache-Control", "no-cache");
+
   res.flushHeaders();
 
-  for (const opcao of enquete.valores) {
-    res.write(`data: ${JSON.stringify(enquete)}\n\n`);
-  }
-
   clientes.add(res);
+
+  // Envia o estado atual da enquete.
+  res.write(`data: ${JSON.stringify(enquete)}\n\n`);
 
   res.on("close", () => {
     clientes.delete(res);
   });
 });
 
+// Registro de voto.
 app.post("/votar", (req: Request, res: Response) => {
   const { voto } = req.body;
 

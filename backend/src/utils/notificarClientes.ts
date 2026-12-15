@@ -1,7 +1,5 @@
-import { Response } from "express";
 import { enquete } from "../db/enquete";
-
-export const clientes: Set<Response> = new Set();
+import { clientes } from "./clientes";
 
 export function notificarClientes() {
   for (const cliente of clientes) {

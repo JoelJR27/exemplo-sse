@@ -1,11 +1,14 @@
 import "./App.css";
-import Hero from "./components/Hero";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { EnquetePage } from "./components/Enquete";
+
+const queryClient = new QueryClient();
 
 function App() {
   return (
-    <>
-      <Hero />
-    </>
+    <QueryClientProvider client={queryClient}>
+      <EnquetePage />
+    </QueryClientProvider>
   );
 }
 
